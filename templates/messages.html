@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Messages — The Odd Foundation{% endblock %}
+
+{% block head %}
+{% if active_thread %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+{% endif %}
+{% endblock %}
+
+{% block main_class %}page-content page-content--chat{% endblock %}
+
+{% block content %}
+{% if active_thread %}
+<div class="dm-chat">
+    <header class="dm-chat__header">
+        <a href="{{ url_for('messages') }}" class="dm-chat__back" aria-label="Back to messages">←</a>
+        <div class="dm-chat__header-text">
+            <h1>{{ active_thread.food_name }}</h1>
+            <p>
+                {% if active_thread.partner_type == 'university' %}University{% else %}Community Center{% endif %}
+                · {{ active_thread.partner_org }}
+            </p>
+        </div>
+    </header>
+
+    <div class="dm-chat__order">
+        <span class="dm-chat__order-label">Delivery order</span>
+        <span>{{ active_thread.quantity }} lbs from {{ active_thread.supplier_org }}</span>
+    </div>
+
+    {% if claimed %}
+    <div class="dm-chat__banner">Food claimed — the supplier will dispatch a truck to your organization.</div>
+    {% endif %}
+
+    <div class="pickup-tracker pickup-tracker--compact" id="pickup-tracker">
+        <div class="pickup-tracker__summary pickup-tracker__summary--compact">
+            <div>
+                <p class="tracking-status" id="tracking-status-label">{{ tracking.status_label if tracking else 'Delivery scheduled' }}</p>
+                <p class="tracking-food" id="tracking-food">{{ active_thread.food_name }} · {{ active_thread.quantity }} lbs</p>
+            </div>
+            <p class="tracking-eta" id="tracking-eta">{% if tracking and tracking.eta_minutes %}ETA {{ tracking.eta_minutes }} min{% endif %}</p>
+        </div>
+        <div class="tracker-steps tracker-steps--compact" id="tracking-steps">
+            {% if tracking and tracking.tracking_steps %}
+                {% for step in tracking.tracking_steps %}
+                <div class="tracker-step {% if step.done %}tracker-step--done{% endif %} {% if tracking.tracking_status == step.key %}tracker-step--active{% endif %}">
+                    <span class="tracker-step__dot">{% if step.done %}✓{% else %}{{ loop.index }}{% endif %}</span>
+                    <span class="tracker-step__label">{{ step.label }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        <div id="tracking-map"></div>
+        <select id="tracking-select" hidden><option value="{{ active_thread.id }}" selected></option></select>
+        <div id="tracking-empty" hidden></div>
+        <div class="pickup-tracker__supplier pickup-tracker__supplier--compact">
+            <input type="text" id="tracking-driver-name" placeholder="Supplier truck ID" maxlength="80">
+            <button type="button" id="btn-share-location" class="btn btn-primary">Share Truck GPS</button>
+        </div>
+    </div>
+
+    <div id="dm-identity-bar" class="dm-identity" hidden>
+        <p>Who are you in this chat?</p>
+        <div class="dm-identity__fields">
+            <input type="text" id="dm-name" placeholder="Your name or organization" maxlength="80">
+            <select id="dm-role">
+                <option value="supplier">Food Supplier</option>
+                <option value="community">Community Center</option>
+                <option value="university" {% if active_thread.partner_type == 'university' %}selected{% endif %}>University</option>
+            </select>
+            <button type="button" id="dm-identity-save" class="btn btn-primary">Continue</button>
+        </div>
+    </div>
+
+    <div id="dm-messages"
+         class="dm-messages"
+         data-thread-id="{{ active_thread.id }}"
+         data-supplier="{{ active_thread.supplier_org }}"
+         data-partner="{{ active_thread.partner_org }}">
+        {% for msg in thread_messages %}
+        <div class="dm-bubble-wrap role-{{ msg.sender_role }}"
+             data-id="{{ msg.id }}"
+             data-sender-name="{{ msg.sender_name }}"
+             data-sender-role="{{ msg.sender_role }}">
+            {% if msg.sender_role == 'coordinator' %}
+            <div class="dm-system">{{ msg.message }}</div>
+            {% else %}
+            <div class="dm-bubble">
+                <p>{{ msg.message }}</p>
+                <time>{{ msg.created_at[11:16] }}</time>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <form id="dm-form" class="dm-composer">
+        <input type="text" id="dm-input" placeholder="Message about pickup…" maxlength="500" autocomplete="off">
+        <button type="submit" class="dm-send" aria-label="Send message">Send</button>
+    </form>
+</div>
+
+{% else %}
+<section class="page-header page-header--compact">
+    <h1>Messages</h1>
+    <p class="subtitle">One-on-one pickup chats between suppliers and partner organizations.</p>
+</section>
+
+{% if claimed %}
+<div class="alert alert-success">Food claimed successfully. Open your conversation below.</div>
+{% endif %}
+
+<div class="dm-inbox card">
+    {% if threads %}
+    <ul class="dm-inbox__list">
+        {% for thread in threads %}
+        <li>
+            <a href="{{ url_for('messages', thread_id=thread.id) }}" class="dm-convo">
+                <span class="dm-convo__avatar" aria-hidden="true">{{ thread.partner_org[0]|upper }}</span>
+                <span class="dm-convo__body">
+                    <span class="dm-convo__top">
+                        <strong>{{ thread.partner_org }}</strong>
+                        {% if thread.last_message_at %}
+                        <time>{{ thread.last_message_at[11:16] }}</time>
+                        {% endif %}
+                    </span>
+                    <span class="dm-convo__food">{{ thread.food_name }} · {{ thread.quantity }} lbs</span>
+                    <span class="dm-convo__preview">
+                        {% if thread.last_message %}{{ thread.last_message[:70] }}{% if thread.last_message|length > 70 %}…{% endif %}{% else %}Tap to start coordinating pickup{% endif %}
+                    </span>
+                    <span class="dm-convo__supplier">Supplier: {{ thread.supplier_org }}</span>
+                </span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="dm-inbox__empty">
+        <div class="empty-icon">💬</div>
+        <h2>No conversations yet</h2>
+        <p>When a partner claims surplus food, a private chat opens here — like coordinating a pickup on DoorDash.</p>
+        <a href="{{ url_for('partner') }}" class="btn btn-primary">Browse Available Food</a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/messages.js') }}"></script>
+{% if active_thread %}
+<script src="{{ url_for('static', filename='js/tracking.js') }}"></script>
+<script>
+    const pickupTrackerConfig = {
+        mapCenter: { lat: {{ tracking.pickup_lat if tracking and tracking.pickup_lat else 33.775 }}, lng: {{ tracking.pickup_lng if tracking and tracking.pickup_lng else -84.365 }} },
+        mapBounds: {{ map_bounds | tojson }},
+        deliveries: {{ [tracking] | tojson if tracking else '[]' }},
+        selectedThreadId: {{ active_thread.id }},
+    };
+</script>
+{% endif %}
+{% endblock %}

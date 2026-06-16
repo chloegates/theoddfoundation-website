@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Campus Garden — The Odd Foundation{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Campus Garden</h1>
+    <p class="subtitle">A closed-loop sustainability cycle — from surplus to soil and back again.</p>
+</section>
+
+<div class="garden-container">
+    <div class="cycle-diagram">
+        <div class="cycle-center">
+            <span class="cycle-center-icon">♻️</span>
+            <span class="cycle-center-text">Closed Loop</span>
+        </div>
+
+        <div class="cycle-node node-food" data-step="1">
+            <div class="node-icon">🥬</div>
+            <h3>Food</h3>
+            <p>Surplus from stores &amp; campus kitchens</p>
+        </div>
+
+        <div class="cycle-node node-redistribution" data-step="2">
+            <div class="node-icon">🚚</div>
+            <h3>Redistribution</h3>
+            <p>Partner orgs recover &amp; deliver to communities</p>
+        </div>
+
+        <div class="cycle-node node-community" data-step="3">
+            <div class="node-icon">🏘️</div>
+            <h3>Community</h3>
+            <p>Meals served to students &amp; neighbors</p>
+        </div>
+
+        <div class="cycle-node node-compost" data-step="4">
+            <div class="node-icon">🍂</div>
+            <h3>Compost</h3>
+            <p>Food scraps become nutrient-rich soil</p>
+        </div>
+
+        <div class="cycle-node node-garden" data-step="5">
+            <div class="node-icon">🌻</div>
+            <h3>Garden</h3>
+            <p>Campus garden grows fresh produce</p>
+        </div>
+
+        <svg class="cycle-arrows" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="var(--primary)" />
+                </marker>
+            </defs>
+            <circle cx="300" cy="300" r="220" fill="none" stroke="var(--primary-light)" stroke-width="2" stroke-dasharray="8 6" opacity="0.5"/>
+            <path d="M 300 80 Q 450 150 520 300" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrowhead)" opacity="0.6"/>
+            <path d="M 520 300 Q 450 450 300 520" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrowhead)" opacity="0.6"/>
+            <path d="M 300 520 Q 150 450 80 300" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrowhead)" opacity="0.6"/>
+            <path d="M 80 300 Q 150 150 300 80" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrowhead)" opacity="0.6"/>
+        </svg>
+    </div>
+
+    <div class="garden-stats">
+        <div class="card garden-stat-card">
+            <h3>Live Network Impact</h3>
+            <div class="garden-metrics">
+                <div class="garden-metric">
+                    <span class="garden-metric-value" id="garden-pounds">{{ metrics.total_pounds }}</span>
+                    <span class="garden-metric-label">lbs recovered</span>
+                </div>
+                <div class="garden-metric">
+                    <span class="garden-metric-value" id="garden-meals">{{ metrics.meals_created }}</span>
+                    <span class="garden-metric-label">meals served</span>
+                </div>
+                <div class="garden-metric">
+                    <span class="garden-metric-value" id="garden-co2">{{ metrics.co2_saved }}</span>
+                    <span class="garden-metric-label">lbs CO₂ saved</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>The Full Cycle</h3>
+            <div class="cycle-timeline">
+                <div class="timeline-step active" data-step="1">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <strong>Surplus Food</strong>
+                        <p>Stores list excess inventory before it spoils.</p>
+                    </div>
+                </div>
+                <div class="timeline-step" data-step="2">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <strong>Redistribution</strong>
+                        <p>Partners claim and route food to those who need it.</p>
+                    </div>
+                </div>
+                <div class="timeline-step" data-step="3">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <strong>Community Meals</strong>
+                        <p>Food nourishes students, families, and neighbors.</p>
+                    </div>
+                </div>
+                <div class="timeline-step" data-step="4">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <strong>Composting</strong>
+                        <p>Scraps return to the earth as rich compost.</p>
+                    </div>
+                </div>
+                <div class="timeline-step" data-step="5">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <strong>Garden Growth</strong>
+                        <p>Compost feeds the campus garden — and the cycle begins again.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const cycleSteps = document.querySelectorAll('.timeline-step');
+    let currentStep = 0;
+
+    function highlightStep() {
+        cycleSteps.forEach((step, i) => {
+            step.classList.toggle('active', i === currentStep);
+        });
+        document.querySelectorAll('.cycle-node').forEach((node, i) => {
+            node.classList.toggle('node-active', i === currentStep);
+        });
+        currentStep = (currentStep + 1) % cycleSteps.length;
+    }
+
+    highlightStep();
+    setInterval(highlightStep, 2500);
+
+    function updateGardenMetrics() {
+        fetch('/api/metrics')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('garden-pounds').textContent = data.total_pounds;
+                document.getElementById('garden-meals').textContent = data.meals_created;
+                document.getElementById('garden-co2').textContent = data.co2_saved;
+            });
+    }
+
+    setInterval(updateGardenMetrics, 5000);
+</script>
+{% endblock %}

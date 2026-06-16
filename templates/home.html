@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}The Odd Foundation — Food Recovery Network{% endblock %}
+
+{% block main_class %}{% endblock %}
+
+{% block hero %}
+<div class="main">
+    <div class="main__container" style="background-image: linear-gradient(rgba(47, 79, 62, 0.72), rgba(74, 87, 89, 0.65)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=80');">
+        <div class="main__content">
+            <span class="pill-badge pill-badge--hero">Rescue surplus · Feed Atlanta</span>
+            <h1>Recover Food.</h1>
+            <h2>Feed Communities.</h2>
+            <p>Connecting surplus groceries and farms to partner organizations across Atlanta.</p>
+            <button class="main__btn"><a href="{{ url_for('partner') }}">Find Food Near You</a></button>
+        </div>
+        <div class="main__img--container">
+            <img id="main__img" src="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&q=80" alt="Volunteers distributing fresh food to the community">
+        </div>
+    </div>
+</div>
+
+<section class="stats-strip" aria-label="Network impact">
+    <div class="stats-strip__inner">
+        <div class="stat-pill">
+            <span class="stat-pill__value">{{ metrics.total_pounds|int }}</span>
+            <span class="stat-pill__label">lbs rescued</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-pill__value">{{ metrics.meals_created }}</span>
+            <span class="stat-pill__label">meals created</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-pill__value">{{ metrics.co2_saved|int }}</span>
+            <span class="stat-pill__label">lbs CO₂ saved</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-pill__value">{{ metrics.partner_count }}</span>
+            <span class="stat-pill__label">partners connected</span>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="story">
+    <div class="story__intro">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="The Odd Foundation logo" class="story__logo">
+        <h2>Our Story</h2>
+        <p class="story__tagline">Connecting surplus food to the people who need it most.</p>
+    </div>
+
+    <div class="story__block">
+        <div class="story__media">
+            <img src="{{ url_for('static', filename='img/campus-garden.png') }}" alt="Students planting in a campus garden">
+        </div>
+        <div class="story__content">
+            <h3>Mission</h3>
+            <p>The Odd Foundation is a food recovery network that connects surplus food from grocery stores to universities and community organizations. We reduce food waste and increase local food access through a measurable, real-time system.</p>
+            <p>We go beyond bridging the gap to hunger. Through a reach-one-teach-one approach, we make sure good food is used right away, becomes compost, or is saved for future harvest.</p>
+        </div>
+    </div>
+
+    <div class="story__block story__block--reverse">
+        <div class="story__media">
+            <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80" alt="Community partners recovering and sharing food">
+        </div>
+        <div class="story__content">
+            <h3>How It Works</h3>
+            <p>We give suppliers a simple way to notify the community when local food is nearing expiration.</p>
+            <ol class="story__steps">
+                <li class="story__step">
+                    <span class="story__step-num">1</span>
+                    <div>
+                        <strong>Suppliers join</strong> as non-profits (donations) or for-profits (discounted goods).
+                    </div>
+                </li>
+                <li class="story__step">
+                    <span class="story__step-num">2</span>
+                    <div>
+                        <strong>Partners browse</strong> nearby listings on our map — from closest to furthest — and claim what they need.
+                    </div>
+                </li>
+                <li class="story__step">
+                    <span class="story__step-num">3</span>
+                    <div>
+                        <strong>Supplier trucks deliver</strong> to universities and community centers — tracked live on the map.
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="facts">
+    <div class="facts__header">
+        <h2>Why <span class="facts__label">(FACTS!)</span></h2>
+        <blockquote class="facts__lead">
+            “Right now, food systems are disconnected. Nearly 40% of food in the U.S. is wasted while communities face food insecurity. There is no real-time coordination layer between surplus food and the organizations that could use it.”
+        </blockquote>
+    </div>
+
+    <div class="facts__grid">
+        <figure class="facts__quote">
+            <blockquote>
+                “40% of food grown in the U.S. never reaches homes — much of it lost shortly after harvest.”
+            </blockquote>
+            <figcaption>
+                <a href="https://endhunger.org/our-work/about-food-waste/" target="_blank" rel="noopener noreferrer">Feeding America — About Food Waste</a>
+            </figcaption>
+        </figure>
+
+        <figure class="facts__quote">
+            <blockquote>
+                “Over 113 billion pounds of food go to waste in the United States every year.”
+            </blockquote>
+            <figcaption>
+                <a href="https://endhunger.org/our-work/about-food-waste/" target="_blank" rel="noopener noreferrer">Feeding America — About Food Waste</a>
+            </figcaption>
+        </figure>
+
+        <figure class="facts__quote">
+            <blockquote>
+                “In 2020, roughly 3.8 million college students experienced food insecurity.”
+            </blockquote>
+            <figcaption>
+                <a href="https://www.gao.gov/products/gao-24-107074" target="_blank" rel="noopener noreferrer">U.S. GAO Report GAO-24-107074 (2024)</a>
+            </figcaption>
+        </figure>
+
+        <figure class="facts__quote facts__quote--wide">
+            <blockquote>
+                “Existing platforms let suppliers list discounted food, but rarely treat time as urgent. ReFED notes that more than 35 million tons of surplus food is generated in the U.S. annually — yet only a small share is recovered, partly because perishable goods need faster coordination than most marketplaces provide.”
+            </blockquote>
+            <figcaption>
+                <a href="https://refed.org/food-waste/the-solutions/" target="_blank" rel="noopener noreferrer">ReFED — Food Waste Solutions</a>
+                · The Odd Foundation closes that gap with real-time listings, instant claims, and direct chat — not by handling physical transport.
+            </figcaption>
+        </figure>
+    </div>
+</section>
+
+<section class="different">
+    <div class="different__intro">
+        <h2>What Makes Us Different?</h2>
+        <p>Food redistribution is not a new concept — but it rarely reaches communities in a consistent, visible way.</p>
+    </div>
+
+    <div class="different__block">
+        <div class="different__media">
+            <img src="{{ url_for('static', filename='img/different-grocery-app.png') }}" alt="Shopper using a phone while holding a grocery item in a store aisle">
+        </div>
+        <div class="different__content">
+            <h3>A common practice with a visibility gap</h3>
+            <p>Many grocery stores, from local markets to national chains, already participate in food donation programs. Yet if redistribution is so widespread, why hasn’t it become a larger, more accessible system that consistently reaches communities in need?</p>
+            <p>Through customer discovery interviews with stores such as Kroger and Publix, we found a recurring issue: <strong>a lack of visibility and communication</strong> throughout the donation process.</p>
+        </div>
+    </div>
+
+    <div class="different__block different__block--reverse">
+        <div class="different__media">
+            <img src="{{ url_for('static', filename='img/different-produce-aisle.png') }}" alt="Fresh produce displayed in a grocery store aisle">
+        </div>
+        <div class="different__content">
+            <h3>What store managers told us</h3>
+            <p>Managers often said they donate through third-party organizations — but many could not explain where the food goes, who receives it, or what impact those donations create.</p>
+            <p>One Kroger employee directed us to corporate offices because local staff had little information about the process. A Publix manager explained that produce donations are handled by a single organization but admitted they had <strong>no visibility into what happens afterward</strong>.</p>
+        </div>
+    </div>
+
+    <div class="different__block">
+        <div class="different__media">
+            <img src="{{ url_for('static', filename='img/different-food-bank-distribution.png') }}" alt="Volunteers distributing food from a food bank truck to community members">
+        </div>
+        <div class="different__content">
+            <h3>Transparency from supplier to recipient</h3>
+            <p>The Odd Foundation addresses this through transparency and direct communication. Our platform connects food suppliers, volunteers, and receiving organizations in one place.</p>
+            <ul class="different__list">
+                <li>Suppliers post available surplus and organizations are notified immediately.</li>
+                <li>Volunteers claim transportation requests when help is needed.</li>
+                <li>Suppliers and recipients track donations in real time through GPS monitoring.</li>
+            </ul>
+            <p>Instead of food disappearing into an unknown system, every participant can see where donations go, who receives them, and the impact they create.</p>
+        </div>
+    </div>
+
+    <div class="different__block different__block--reverse">
+        <div class="different__media">
+            <img src="{{ url_for('static', filename='img/different-food-bank-packing.png') }}" alt="Food bank volunteer packing fresh produce into bags for distribution">
+        </div>
+        <div class="different__content">
+            <h3>Strengthening what already exists</h3>
+            <p>Our goal is not to replace existing donation efforts. Our goal is to <strong>strengthen them</strong> — ensuring every donated item can be tracked from supplier to recipient.</p>
+            <p>That creates confidence for businesses and better access to food for communities in need, making redistribution more trusted, efficient, and scalable.</p>
+            <a href="{{ url_for('store') }}" class="button">Join as a Supplier</a>
+        </div>
+    </div>
+</section>
+
+<section class="services">
+    <span class="pill-badge pill-badge--section">Join the movement</span>
+    <h1>Helping good food reach people, not landfills</h1>
+    <div class="services__container">
+        <a href="{{ url_for('store') }}" class="services__card services__card--store">
+            <span class="services__card-tag">For suppliers</span>
+            <h2>Store Portal</h2>
+            <p>List surplus food from grocery stores and farms</p>
+            <span class="services__card-btn">Get Started</span>
+        </a>
+        <a href="{{ url_for('partner') }}" class="services__card services__card--partner">
+            <span class="services__card-tag">Rescue food</span>
+            <h2>Partner Portal</h2>
+            <p>Claim and redistribute food to those in need</p>
+            <span class="services__card-btn">Get Started</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="services__card services__card--dashboard">
+            <span class="services__card-tag">Live map</span>
+            <h2>Impact Dashboard</h2>
+            <p>Track meals created, CO₂ saved, and live surplus map</p>
+            <span class="services__card-btn">Get Started</span>
+        </a>
+        <a href="{{ url_for('garden') }}" class="services__card services__card--garden">
+            <span class="services__card-tag">Sustainability</span>
+            <h2>Campus Garden</h2>
+            <p>Explore our closed-loop sustainability cycle</p>
+            <span class="services__card-btn">Get Started</span>
+        </a>
+    </div>
+</section>
+
+<section class="impact-banner">
+    <div class="impact-banner__inner">
+        <img src="{{ url_for('static', filename='img/fresh-produce-basket.jpg') }}" alt="Hands holding fresh garden produce">
+        <div class="impact-banner__text">
+            <span class="pill-badge pill-badge--light">Good food, not waste</span>
+            <h2>Every pound recovered matters</h2>
+            <p>Our network diverts surplus food from landfills and routes it to community partners — reducing waste, cutting emissions, and nourishing neighbors.</p>
+            <a href="{{ url_for('partner') }}" class="button">Find Food Near You</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

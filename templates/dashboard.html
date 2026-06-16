@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Impact Dashboard — The Odd Foundation{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Impact Dashboard</h1>
+    <p class="subtitle">Real-time metrics from food recovery activity across the network.</p>
+</section>
+
+<div class="metrics-grid" id="metrics-grid">
+    <div class="metric-card metric-pounds">
+        <div class="metric-icon">🥗</div>
+        <div class="metric-value" id="total-pounds">{{ metrics.total_pounds }}</div>
+        <div class="metric-label">Pounds Diverted</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="bar-pounds" style="width: {{ [metrics.total_pounds, 100]|min }}%"></div></div>
+    </div>
+    <div class="metric-card metric-meals">
+        <div class="metric-icon">🍽️</div>
+        <div class="metric-value" id="meals-created">{{ metrics.meals_created }}</div>
+        <div class="metric-label">Estimated Meals Created</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="bar-meals" style="width: {{ [metrics.meals_created, 100]|min }}%"></div></div>
+    </div>
+    <div class="metric-card metric-co2">
+        <div class="metric-icon">🌍</div>
+        <div class="metric-value" id="co2-saved">{{ metrics.co2_saved }}</div>
+        <div class="metric-label">lbs CO₂ Saved</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="bar-co2" style="width: {{ [metrics.co2_saved, 100]|min }}%"></div></div>
+    </div>
+    <div class="metric-card metric-partners">
+        <div class="metric-icon">🤝</div>
+        <div class="metric-value" id="partner-count">{{ metrics.partner_count }}</div>
+        <div class="metric-label">Partner Organizations</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="bar-partners" style="width: {{ [metrics.partner_count * 20, 100]|min }}%"></div></div>
+    </div>
+</div>
+
+<section class="card pickup-tracker" id="pickup-tracker">
+    <div class="pickup-tracker__header">
+        <div>
+            <h2>Live Delivery Tracker</h2>
+            <p class="pickup-tracker__subtitle">Track supplier trucks delivering surplus food to Atlanta universities and community centers</p>
+        </div>
+        <select id="tracking-select" class="tracking-select" aria-label="Select active delivery"></select>
+    </div>
+
+    <div id="tracking-empty" class="tracking-empty" {% if active_tracking %}hidden{% endif %}>
+        <p>No active deliveries yet. When a partner claims food, the supplier truck route appears here.</p>
+        <a href="{{ url_for('partner') }}" class="btn btn-secondary">Browse Listings</a>
+    </div>
+
+    <div class="pickup-tracker__body" {% if not active_tracking %}hidden{% endif %} id="tracking-body">
+        <div class="pickup-tracker__summary">
+            <div>
+                <p class="tracking-food" id="tracking-food">
+                    {% if active_tracking %}{{ active_tracking[0].food_name }} · {{ active_tracking[0].quantity }} lbs · {{ active_tracking[0].partner_org }}{% endif %}
+                </p>
+                <p class="tracking-status" id="tracking-status-label">
+                    {% if active_tracking %}{{ active_tracking[0].status_label }}{% endif %}
+                </p>
+            </div>
+            <p class="tracking-eta" id="tracking-eta">
+                {% if active_tracking and active_tracking[0].eta_minutes %}ETA {{ active_tracking[0].eta_minutes }} min{% endif %}
+            </p>
+        </div>
+
+        <div class="tracker-steps" id="tracking-steps">
+            {% if active_tracking and active_tracking[0].tracking_steps %}
+                {% for step in active_tracking[0].tracking_steps %}
+                <div class="tracker-step {% if step.done %}tracker-step--done{% endif %} {% if active_tracking[0].tracking_status == step.key %}tracker-step--active{% endif %}">
+                    <span class="tracker-step__dot">{% if step.done %}✓{% else %}{{ loop.index }}{% endif %}</span>
+                    <span class="tracker-step__label">{{ step.label }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div id="tracking-map"></div>
+
+        <div class="pickup-tracker__supplier">
+            <input type="text" id="tracking-driver-name" placeholder="Supplier truck ID or driver name" maxlength="80">
+            <button type="button" id="btn-share-location" class="btn btn-primary">Share Truck Location (Supplier)</button>
+        </div>
+    </div>
+</section>
+
+<div class="map-chat-grid">
+    <div class="card map-card">
+        <div class="map-header">
+            <h2>Surplus Food Map</h2>
+            <p class="map-subtitle">Find grocery stores and farms with surplus food near you</p>
+        </div>
+
+        <div class="location-panel">
+            <p class="location-hint location-hint--region">Showing suppliers and partners in the Atlanta metro area only.</p>
+            <div class="location-tabs">
+                <button type="button" class="location-tab active" data-tab="current">My Location</button>
+                <button type="button" class="location-tab" data-tab="search">Enter Location</button>
+            </div>
+
+            <div class="location-tab-panel active" id="tab-current">
+                <p class="location-hint">Use your device location to find nearby surplus food in Atlanta.</p>
+                <button type="button" id="btn-use-location" class="btn btn-primary">Use My Current Location</button>
+                <p id="location-status" class="location-status"></p>
+            </div>
+
+            <div class="location-tab-panel" id="tab-search">
+                <form id="location-search-form" class="location-search-form">
+                    <div class="location-fields">
+                        <input type="text" id="search-address" placeholder="Street address (optional)">
+                        <div class="location-fields-row">
+                            <input type="text" id="search-city" placeholder="City" value="Atlanta">
+                            <input type="text" id="search-state" placeholder="State" maxlength="2" value="GA">
+                            <input type="text" id="search-zip" placeholder="Zip code" maxlength="10">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Search This Location</button>
+                </form>
+                <p id="search-status" class="location-status"></p>
+            </div>
+
+            <div class="location-options">
+                <label>
+                    Radius
+                    <select id="search-radius">
+                        <option value="5">5 miles</option>
+                        <option value="10">10 miles</option>
+                        <option value="15">15 miles</option>
+                        <option value="25" selected>25 miles</option>
+                        <option value="30">30 miles</option>
+                    </select>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="surplus-only" checked>
+                    Only stores with surplus
+                </label>
+            </div>
+        </div>
+
+        <div id="surplus-map"></div>
+
+        <div class="map-results-header">
+            <h3 id="results-title">Nearby locations</h3>
+            <span id="results-count" class="results-count"></span>
+        </div>
+        <div id="nearby-list" class="nearby-list"></div>
+
+        <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot legend-you"></span> Your location</span>
+            <span class="legend-item"><span class="legend-dot legend-grocery"></span> Grocery store</span>
+            <span class="legend-item"><span class="legend-dot legend-farm"></span> Farm</span>
+            <span class="legend-item"><span class="legend-dot legend-surplus"></span> Active surplus</span>
+        </div>
+        <p id="map-empty" class="map-empty" hidden>
+            No stores with surplus found near this location. Try expanding the radius or check back later.
+        </p>
+    </div>
+
+    <div class="card chat-card">
+        <div class="chat-header">
+            <h2>Network Chat</h2>
+            <p class="chat-subtitle">Quick network chat — open <a href="{{ url_for('messages') }}">Messages</a> for 1:1 pickup coordination.</p>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+            {% for msg in chat_messages %}
+            <div class="chat-message role-{{ msg.sender_role }}" data-id="{{ msg.id }}">
+                <div class="chat-meta">
+                    <span class="chat-sender">{{ msg.sender_name }}</span>
+                    <span class="chat-role">{{ msg.sender_role }}</span>
+                    <span class="chat-time">{{ msg.created_at[:16].replace('T', ' ') }}</span>
+                </div>
+                <p class="chat-text">{{ msg.message }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form id="chat-form" class="chat-form">
+            <div class="chat-form-row">
+                <input type="text" id="chat-name" placeholder="Your name" maxlength="50" required>
+                <select id="chat-role" required>
+                    <option value="store">Store</option>
+                    <option value="partner" selected>Partner</option>
+                    <option value="coordinator">Coordinator</option>
+                </select>
+            </div>
+            <div class="chat-form-row chat-input-row">
+                <input type="text" id="chat-input" placeholder="Type a message…" maxlength="500" required>
+                <button type="submit" class="btn btn-primary">Send</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Recovery Activity</h2>
+        <div class="activity-stats">
+            <div class="activity-stat">
+                <span class="activity-number" id="total-claimed">{{ metrics.total_claimed }}</span>
+                <span class="activity-label">Items Claimed</span>
+            </div>
+            <div class="activity-stat">
+                <span class="activity-number" id="total-available">{{ metrics.total_available }}</span>
+                <span class="activity-label">Available Now</span>
+            </div>
+        </div>
+        <canvas id="impact-chart" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h2>Environmental Impact</h2>
+        <p class="impact-text">
+            Every pound of food recovered prevents methane emissions from landfills
+            and feeds people in need. Our network has diverted
+            <strong id="impact-pounds">{{ metrics.total_pounds }}</strong> lbs of food,
+            creating an estimated <strong id="impact-meals">{{ metrics.meals_created }}</strong> meals
+            while saving <strong id="impact-co2">{{ metrics.co2_saved }}</strong> lbs of CO₂.
+        </p>
+        <div class="impact-equation">
+            <span>1 lb food ≈ 0.83 meals</span>
+            <span>1 lb food ≈ 1.9 lbs CO₂ saved</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tracking.js') }}"></script>
+<script>
+    const initialMetrics = {{ metrics | tojson }};
+    const initialMapData = {{ map_data | tojson }};
+    const mapCenter = {{ map_center | tojson }};
+    const mapBounds = {{ map_bounds | tojson }};
+    const atlantaBounds = {
+        south: {{ map_bounds[0][0] }},
+        west: {{ map_bounds[0][1] }},
+        north: {{ map_bounds[1][0] }},
+        east: {{ map_bounds[1][1] }},
+    };
+    const initialChatMessages = {{ chat_messages | tojson }};
+    const pickupTrackerConfig = {
+        mapCenter: mapCenter,
+        mapBounds: mapBounds,
+        deliveries: {{ active_tracking | tojson }},
+        selectedThreadId: {{ active_tracking[0].id if active_tracking else 'null' }},
+    };
+    document.getElementById('tracking-body').hidden = !pickupTrackerConfig.deliveries.length;
+</script>
+{% endblock %}

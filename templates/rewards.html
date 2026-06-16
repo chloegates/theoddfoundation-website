@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Volunteer Rewards — The Odd Foundation{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Volunteer Credit System</h1>
+    <p class="subtitle">Earn points for driving, delivering, distributing, and gardening — then unlock rewards at 200, 500, and 1,000 points.</p>
+</section>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="rewards-layout">
+    <div class="card rewards-tracker">
+        <h2>Your Points</h2>
+        <form method="POST" action="{{ url_for('rewards') }}" class="form">
+            <div class="form-group">
+                <label for="volunteer_name">Volunteer Name</label>
+                <input type="text" id="volunteer_name" name="volunteer_name" value="{{ volunteer_name or (profile.name if profile else '') }}" placeholder="Your full name" required>
+            </div>
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_student" {% if profile and profile.is_student %}checked{% endif %}>
+                I am a student volunteer
+            </label>
+
+            <div class="form-group">
+                <label for="activity_type">Log Activity</label>
+                <select id="activity_type" name="activity_type">
+                    {% for activity, points in activity_points.items() %}
+                    <option value="{{ activity }}">{{ activity|capitalize }} — {{ points }} pts</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="description">Notes (optional)</label>
+                <input type="text" id="description" name="description" placeholder="e.g. Saturday delivery to campus pantry">
+            </div>
+            <div class="rewards-tracker__actions">
+                <button type="submit" class="btn btn-primary">Log Activity</button>
+                <button type="submit" name="action" value="lookup" class="btn btn-secondary">Check Balance</button>
+            </div>
+        </form>
+
+        {% if profile %}
+        <div class="rewards-progress">
+            <div class="rewards-progress__header">
+                <span class="rewards-progress__points">{{ profile.total_points }} pts</span>
+                {% if profile.next_milestone %}
+                <span class="rewards-progress__next">{{ profile.points_to_next }} pts to {{ profile.next_milestone }}</span>
+                {% else %}
+                <span class="rewards-progress__next">All milestones unlocked</span>
+                {% endif %}
+            </div>
+            <div class="rewards-progress__bar">
+                {% set max_pts = milestones[-1] %}
+                <div class="rewards-progress__fill" style="width: {{ [profile.total_points / max_pts * 100, 100]|min }}%;"></div>
+                {% for m in milestones %}
+                <span class="rewards-progress__marker" style="left: {{ m / max_pts * 100 }}%;">{{ m }}</span>
+                {% endfor %}
+            </div>
+            {% if profile.earned_milestones %}
+            <p class="rewards-earned">Unlocked: {{ profile.earned_milestones|join(', ') }} point milestones</p>
+            {% endif %}
+        </div>
+
+        {% if profile.activities %}
+        <div class="rewards-recent">
+            <h3>Recent Activity</h3>
+            <ul class="rewards-activity-list">
+                {% for activity in profile.activities %}
+                <li>
+                    <strong>{{ activity.activity_type|capitalize }}</strong>
+                    <span>+{{ activity.points }} pts</span>
+                    {% if activity.description %}<em>{{ activity.description }}</em>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="card rewards-leaderboard">
+        <h2>Top Volunteers</h2>
+        {% if leaderboard %}
+        <ol class="leaderboard-list">
+            {% for row in leaderboard %}
+            <li>
+                <span>{{ row.name }}{% if row.is_student %} <small>(student)</small>{% endif %}</span>
+                <strong>{{ row.total_points }} pts</strong>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p class="text-muted">Be the first to log an activity and claim the top spot.</p>
+        {% endif %}
+    </div>
+</div>
+
+<section class="rewards-section">
+    <h2>How Points Work</h2>
+    <div class="rewards-points-grid">
+        {% for activity, points in activity_points.items() %}
+        <div class="rewards-point-card">
+            <span class="rewards-point-card__value">+{{ points }}</span>
+            <span class="rewards-point-card__label">{{ activity|capitalize }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="rewards-section">
+    <h2>Milestone Rewards</h2>
+    <p class="section-intro">At <strong>200</strong>, <strong>500</strong>, and <strong>1,000</strong> points, volunteers unlock the tiers below.</p>
+
+    <div class="milestone-grid">
+        <div class="card milestone-card">
+            <div class="milestone-card__badge">200 pts</div>
+            <h3>Starter Tier</h3>
+            <ul>
+                <li>Gift cards ($10–$25)</li>
+                <li>Foundation tote bags</li>
+                <li>Coffee shop gift cards</li>
+            </ul>
+        </div>
+        <div class="card milestone-card milestone-card--featured">
+            <div class="milestone-card__badge">500 pts</div>
+            <h3>Community Tier</h3>
+            <ul>
+                <li>Gift cards ($25–$50)</li>
+                <li>Free foundation T-shirts</li>
+                <li>Reusable water bottles</li>
+                <li>Local restaurant vouchers</li>
+                <li>Movie tickets</li>
+            </ul>
+        </div>
+        <div class="card milestone-card">
+            <div class="milestone-card__badge">1,000 pts</div>
+            <h3>Leader Tier</h3>
+            <ul>
+                <li>Foundation hoodies &amp; hats</li>
+                <li>Volunteer appreciation dinners</li>
+                <li>Recognition banquet</li>
+                <li>Networking events</li>
+                <li>Leadership training workshops</li>
+                <li>Letters of recommendation</li>
+                <li>Priority consideration for internships</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="rewards-section rewards-section--alt">
+    <h2>Student Scholarships</h2>
+    <p class="section-intro">Student volunteers who reach milestones may also qualify for sponsor-funded support:</p>
+    <div class="card">
+        <ul class="rewards-bullet-list">
+            <li><strong>$250–$1,000 scholarships</strong> funded by sponsors</li>
+            <li><strong>Book stipends</strong> for academic materials</li>
+            <li><strong>Conference attendance grants</strong> for food systems and sustainability events</li>
+        </ul>
+    </div>
+</section>
+
+<section class="rewards-section">
+    <h2>For Food Suppliers</h2>
+    <p class="section-intro">Food suppliers partner with us because recovery creates value beyond the donation itself.</p>
+    <div class="supplier-grid">
+        <div class="card supplier-card">
+            <h3>Tax Benefits</h3>
+            <p>In the U.S., businesses that donate food may qualify for enhanced charitable deductions under federal tax law when donations go through qualified nonprofit organizations.</p>
+            <p class="supplier-note">Consult a CPA or tax professional for specifics related to your business.</p>
+        </div>
+        <div class="card supplier-card">
+            <h3>Public Recognition</h3>
+            <p>Suppliers are highlighted on our impact dashboard and network communications for their role in reducing waste and feeding communities.</p>
+        </div>
+        <div class="card supplier-card">
+            <h3>Reduced Disposal Costs</h3>
+            <p>Diverting surplus from landfills lowers hauling and waste fees while keeping good food in the community supply chain.</p>
+        </div>
+    </div>
+    <p class="rewards-cta">
+        <a href="{{ url_for('store') }}" class="btn btn-primary">List Surplus as a Supplier</a>
+    </p>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Partner Portal — The Odd Foundation{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Partner Portal</h1>
+    <p class="subtitle">Browse available surplus food listings and claim items for your organization.</p>
+</section>
+
+{% if listings %}
+<div class="listing-grid">
+    {% for listing in listings %}
+    <div class="card listing-card {% if listing.time_remaining == 'Expired' %}listing-expired{% endif %}">
+        <div class="listing-header">
+            <h3>{{ listing.food_name }}</h3>
+            <span class="badge {% if listing.time_remaining == 'Expired' %}badge-danger{% else %}badge-success{% endif %}">
+                {{ listing.time_remaining }} left
+            </span>
+        </div>
+        <div class="listing-details">
+            <div class="detail-row">
+                <span class="detail-icon">⚖️</span>
+                <span><strong>{{ listing.quantity }}</strong> lbs</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-icon">📍</span>
+                <span>{{ listing.location }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-icon">🕐</span>
+                <span>Expires {{ listing.expiration_time[:16].replace('T', ' ') }}</span>
+            </div>
+        </div>
+        {% if listing.time_remaining != 'Expired' %}
+        <form method="POST" action="{{ url_for('claim_listing', listing_id=listing.id) }}" class="claim-form">
+            <input type="text" name="partner_name" placeholder="Your organization name" required>
+            <select name="partner_type" required>
+                <option value="community_center">Community Center</option>
+                <option value="university">University</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-block">Claim &amp; Message Supplier</button>
+        </form>
+        {% else %}
+        <p class="expired-note">This listing has expired and cannot be claimed.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">
+    <div class="empty-icon">📦</div>
+    <h2>No Listings Available</h2>
+    <p>There are no surplus food listings right now. Check back soon or encourage local stores to donate.</p>
+    <a href="{{ url_for('store') }}" class="btn btn-secondary">Go to Store Portal</a>
+</div>
+{% endif %}
+{% endblock %}

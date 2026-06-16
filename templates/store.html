@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Store Portal — The Odd Foundation{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Store Portal</h1>
+    <p class="subtitle">List surplus food for partner organizations to recover and redistribute.</p>
+</section>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Add Surplus Listing</h2>
+        <form method="POST" action="{{ url_for('store') }}" class="form">
+            <div class="form-group">
+                <label for="food_name">Food Name</label>
+                <input type="text" id="food_name" name="food_name" placeholder="e.g. Fresh bread loaves" required>
+            </div>
+            <div class="form-group">
+                <label for="quantity">Quantity (lbs)</label>
+                <input type="number" id="quantity" name="quantity" step="0.1" min="0.1" placeholder="e.g. 25" required>
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <select id="location" name="location" required>
+                    <option value="" disabled selected>Select a grocery store or farm</option>
+                    {% for chain, locations in stores.grocery.items() %}
+                    <optgroup label="{{ chain }}">
+                        {% for store in locations %}
+                        <option value="{{ store.name }}">{{ store.name }} — {{ store.address }}</option>
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                    <optgroup label="Nearby Farms">
+                        {% for store in stores.farms %}
+                        <option value="{{ store.name }}">{{ store.name }} — {{ store.address }}</option>
+                        {% endfor %}
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="expiration_time">Expiration Time</label>
+                <input type="datetime-local" id="expiration_time" name="expiration_time" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Listing</button>
+        </form>
+        <p class="form-note">After a partner claims your listing, coordinate pickup in a private <a href="{{ url_for('messages') }}">Messages</a> chat.</p>
+    </div>
+
+    <div class="card card-info">
+        <h2>How It Works</h2>
+        <ol class="steps-list">
+            <li><strong>List</strong> surplus food with quantity and expiration details.</li>
+            <li><strong>Publish</strong> — listings appear instantly on the Partner Portal.</li>
+            <li><strong>Recover</strong> — partner organizations claim and pick up food.</li>
+            <li><strong>Impact</strong> — diverted pounds feed communities and reduce waste.</li>
+        </ol>
+        <div class="stat-mini">
+            <span class="stat-label">Available now</span>
+            <span class="stat-value" id="available-count">—</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    fetch('/api/metrics')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('available-count').textContent = data.total_available;
+        });
+</script>
+{% endblock %}

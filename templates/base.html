@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}The Odd Foundation{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=eco,smart_toy,close,send" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar__container">
+            <a href="{{ url_for('home') }}" id="navbar__logo">
+                <span class="material-symbols-outlined">eco</span>
+                The Odd Foundation
+            </a>
+            <div class="navbar__toggle" id="mobile-menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+            <ul class="navbar__menu">
+                <li class="navbar__item">
+                    <a href="{{ url_for('home') }}" class="navbar__links {% if request.endpoint == 'home' %}active{% endif %}">Home</a>
+                </li>
+                <li class="navbar__item">
+                    <a href="{{ url_for('store') }}" class="navbar__links {% if request.endpoint == 'store' %}active{% endif %}">Store Portal</a>
+                </li>
+                <li class="navbar__item">
+                    <a href="{{ url_for('partner') }}" class="navbar__links {% if request.endpoint == 'partner' %}active{% endif %}">Partner Portal</a>
+                </li>
+                <li class="navbar__item">
+                    <a href="{{ url_for('dashboard') }}" class="navbar__links {% if request.endpoint == 'dashboard' %}active{% endif %}">Impact Dashboard</a>
+                </li>
+                <li class="navbar__item">
+                    <a href="{{ url_for('garden') }}" class="navbar__links {% if request.endpoint == 'garden' %}active{% endif %}">Campus Garden</a>
+                </li>
+                <li class="navbar__item">
+                    <a href="{{ url_for('rewards') }}" class="navbar__links {% if request.endpoint == 'rewards' %}active{% endif %}">Rewards</a>
+                </li>
+                <li class="navbar__item">
+                    <a href="{{ url_for('messages') }}" class="navbar__links {% if request.endpoint == 'messages' %}active{% endif %}">Messages</a>
+                </li>
+                <li class="navbar__btn">
+                    <a href="{{ url_for('store') }}" class="button">List Surplus</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    {% block hero %}{% endblock %}
+
+    <main class="{% block main_class %}page-content{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer__container">
+        <div class="footer__links">
+            <div class="footer__link--wrapper">
+                <div class="footer__link--items">
+                    <h2>Our Network</h2>
+                    <a href="{{ url_for('store') }}">Store Portal</a>
+                    <a href="{{ url_for('partner') }}">Partner Portal</a>
+                    <a href="{{ url_for('dashboard') }}">Impact Dashboard</a>
+                    <a href="{{ url_for('garden') }}">Campus Garden</a>
+                    <a href="{{ url_for('rewards') }}">Volunteer Rewards</a>
+                    <a href="{{ url_for('messages') }}">Messages</a>
+                </div>
+                <div class="footer__link--items">
+                    <h2>About</h2>
+                    <a href="{{ url_for('home') }}">How It Works</a>
+                    <a href="{{ url_for('dashboard') }}">Our Impact</a>
+                    <a href="{{ url_for('garden') }}">Sustainability Cycle</a>
+                </div>
+            </div>
+            <div class="footer__link--wrapper">
+                <div class="footer__link--items">
+                    <h2>Get Involved</h2>
+                    <a href="{{ url_for('store') }}">Donate Surplus Food</a>
+                    <a href="{{ url_for('partner') }}">Claim Food</a>
+                    <a href="{{ url_for('rewards') }}">Earn Volunteer Points</a>
+                    <a href="{{ url_for('dashboard') }}">View the Map</a>
+                </div>
+                <div class="footer__link--items">
+                    <h2>Contact</h2>
+                    <a href="mailto:hello@oddfoundation.org">hello@oddfoundation.org</a>
+                    <a href="{{ url_for('home') }}">Atlanta, GA</a>
+                </div>
+            </div>
+        </div>
+        <div class="social__media">
+            <div class="social__media--wrap">
+                <div class="footer__logo">
+                    <a href="{{ url_for('home') }}" id="footer__logo">
+                        <span class="material-symbols-outlined">eco</span>
+                        The Odd Foundation
+                    </a>
+                </div>
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="The Odd Foundation logo" class="footer__brand-logo">
+                <p class="website__rights">© The Odd Foundation. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="ai-chatbot" class="ai-chatbot">
+        <button type="button" id="ai-chatbot-toggle" class="ai-chatbot-toggle" aria-label="Open Odd Bot assistant">
+            <span class="material-symbols-outlined">smart_toy</span>
+            <span class="ai-chatbot-label">Odd Bot</span>
+        </button>
+        <div id="ai-chatbot-panel" class="ai-chatbot-panel" hidden>
+            <div class="ai-chatbot-header">
+                <div>
+                    <strong>Odd Bot</strong>
+                    <span class="ai-chatbot-subtitle" id="ai-chatbot-subtitle">AI food recovery assistant</span>
+                </div>
+                <button type="button" id="ai-chatbot-close" class="ai-chatbot-close" aria-label="Close chat">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div id="ai-chatbot-messages" class="ai-chatbot-messages">
+                <div class="ai-chatbot-msg ai-chatbot-msg--bot">
+                    Hi! I'm Odd Bot. Ask me how to list surplus food, claim donations, find stores near you, or learn about our impact.
+                </div>
+            </div>
+            <form id="ai-chatbot-form" class="ai-chatbot-form">
+                <input type="text" id="ai-chatbot-input" placeholder="Ask Odd Bot anything…" maxlength="500" autocomplete="off">
+                <button type="submit" class="ai-chatbot-send" aria-label="Send message">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
